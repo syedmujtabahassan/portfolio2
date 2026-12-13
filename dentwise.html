@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DentWise - AI Powered Dental Assistant</title>
+<style>
+:root{
+  --background:#0c0c10; --foreground:#f5f5f7; --card:#16161c; --muted:#202028;
+  --muted-foreground:#9a9aa8; --border:#2a2a34; --primary:#f97316; --primary-fg:#fff;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--background);color:var(--foreground);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+svg{width:1em;height:1em;flex-shrink:0}
+.container{max-width:1280px;margin:0 auto}
+
+/* Nav */
+nav{position:fixed;inset:0 0 auto 0;height:64px;z-index:50;padding:8px 24px;
+  border-bottom:1px solid rgba(42,42,52,.5);background:rgba(12,12,16,.8);backdrop-filter:blur(12px)}
+.nav-inner{max-width:1152px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px}
+.logo-mark{width:36px;height:36px}
+.nav-links{display:none;gap:32px}
+.nav-links a{color:var(--muted-foreground);transition:color .2s}
+.nav-links a:hover{color:var(--foreground)}
+@media(min-width:768px){.nav-links{display:flex}}
+.nav-actions{display:flex;gap:12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  font-size:14px;font-weight:500;border-radius:8px;transition:all .2s;height:40px;padding:0 24px}
+.btn-sm{height:32px;padding:0 12px}
+.btn-ghost:hover{background:var(--muted)}
+.btn-primary{background:var(--primary);color:var(--primary-fg)}
+.btn-primary:hover{background:#ea6a0f}
+.btn-outline{border:1px solid var(--border);background:rgba(255,255,255,.03)}
+.btn-outline:hover{background:var(--muted)}
+.btn svg{font-size:16px}
+
+/* Hero */
+.hero{position:relative;padding:112px 24px 80px;overflow:hidden}
+.bg-grad{position:absolute;inset:0;background:linear-gradient(135deg,var(--background),rgba(32,32,40,.2),rgba(249,115,22,.05))}
+.bg-grid{position:absolute;inset:0;opacity:.12;
+  background-image:linear-gradient(to right,#94a3b8 1px,transparent 1px),linear-gradient(to bottom,#94a3b8 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 0%,#000 70%,transparent 110%);
+  mask-image:radial-gradient(ellipse 60% 50% at 50% 0%,#000 70%,transparent 110%)}
+.blob{position:absolute;border-radius:50%;filter:blur(64px)}
+.blob.a{top:80px;left:25%;width:288px;height:288px;background:rgba(249,115,22,.18)}
+.blob.b{bottom:80px;right:25%;width:384px;height:384px;background:rgba(249,115,22,.12)}
+.hero-grid{position:relative;z-index:1;display:grid;gap:64px;align-items:center}
+@media(min-width:768px){.hero-grid{grid-template-columns:1fr 1fr}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+  background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2)}
+.pill span{font-size:14px;font-weight:500;color:var(--primary)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+h1{font-size:clamp(44px,7vw,72px);line-height:1.05;font-weight:700;letter-spacing:-.025em;margin:24px 0}
+.grad-fg{background:linear-gradient(135deg,#fff,#fff 40%,rgba(255,255,255,.6));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-pr{background:linear-gradient(90deg,var(--primary),rgba(249,115,22,.65));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--muted-foreground);max-width:576px;font-weight:500;line-height:1.7}
+.hero-cta{display:flex;flex-direction:column;gap:16px;margin:40px 0}
+@media(min-width:640px){.hero-cta{flex-direction:row}}
+.proof{display:flex;align-items:center;gap:24px;padding-top:32px}
+.avatars{display:flex}
+.avatars span{width:48px;height:48px;border-radius:50%;border:4px solid var(--background);margin-left:-12px;
+  display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.avatars span:first-child{margin-left:0}
+.stars{display:flex;align-items:center;gap:4px;color:#facc15;font-size:16px}
+.stars b{color:var(--foreground);font-size:14px;margin-left:6px}
+.proof p{font-size:14px;color:var(--muted-foreground)}
+.proof p strong{color:var(--foreground)}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+
+/* Sections */
+section.block{position:relative;padding:128px 24px;max-width:1280px;margin:0 auto}
+.head{text-align:center;margin-bottom:80px}
+.pill.alt{margin-bottom:24px;background:rgba(249,115,22,.06);border-color:rgba(249,115,22,.12)}
+.pill svg{color:var(--primary)}
+h2{font-size:clamp(36px,5vw,60px);line-height:1.1;font-weight:700;letter-spacing:-.025em;margin-bottom:24px}
+.sub{font-size:20px;color:var(--muted-foreground);max-width:768px;margin:0 auto;line-height:1.7}
+
+/* Steps */
+.steps{display:grid;gap:32px}
+@media(min-width:1024px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{position:relative;background:linear-gradient(135deg,rgba(22,22,28,.9),rgba(22,22,28,.6));
+  border:1px solid rgba(42,42,52,.5);border-radius:24px;padding:32px;transition:.4s}
+.step:hover{border-color:rgba(249,115,22,.3);transform:translateY(-4px);box-shadow:0 20px 50px rgba(249,115,22,.08)}
+.num{position:absolute;top:-16px;left:32px;width:40px;height:40px;border-radius:50%;background:var(--primary);
+  display:grid;place-items:center;font-weight:700;color:#fff;box-shadow:0 6px 18px rgba(249,115,22,.4)}
+.step-ico{width:96px;height:96px;margin:16px auto 24px;border-radius:24px;background:rgba(249,115,22,.1);
+  display:grid;place-items:center;color:var(--primary);font-size:44px}
+.step h3{font-size:22px;margin-bottom:12px;text-align:center}
+.step p{color:var(--muted-foreground);text-align:center;margin-bottom:20px}
+.tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tag{padding:4px 12px;font-size:12px;border-radius:999px;background:rgba(249,115,22,.1);color:var(--primary)}
+.center{text-align:center;margin-top:64px}
+
+/* What to ask */
+.ask-grid{display:grid;gap:48px;align-items:center}
+@media(min-width:1024px){.ask-grid{grid-template-columns:1fr 1fr}}
+.ask-list{display:flex;flex-direction:column;gap:20px}
+.ask-label{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground);margin-bottom:8px}
+.ask-card{background:linear-gradient(135deg,rgba(22,22,28,.9),rgba(22,22,28,.6));border:1px solid rgba(42,42,52,.5);
+  border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:.4s}
+.ask-card:hover{border-color:rgba(249,115,22,.3)}
+.q{background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.1);border-radius:16px;padding:16px;font-weight:600;color:var(--primary)}
+.a{background:rgba(32,32,40,.4);border-radius:16px;padding:16px}
+.a p{font-size:14px;color:var(--muted-foreground);line-height:1.7}
+.a .tags{justify-content:flex-start;margin-top:12px}
+.tag.sm{padding:4px 8px}
+.art-card{background:linear-gradient(135deg,rgba(22,22,28,.9),rgba(22,22,28,.6));border:1px solid rgba(42,42,52,.5);
+  border-radius:24px;padding:32px;transition:.4s}
+.art-card:hover{border-color:rgba(249,115,22,.3)}
+.art-card svg{width:100%;max-width:512px;height:auto;display:block;margin:0 auto}
+
+/* Pricing */
+#pricing{background:linear-gradient(to bottom,var(--background),rgba(32,32,40,.15),var(--background))}
+.plans{display:grid;gap:32px;max-width:1152px;margin:0 auto}
+@media(min-width:1024px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{position:relative}
+.plan-card{height:100%;background:linear-gradient(135deg,rgba(22,22,28,.9),rgba(22,22,28,.6));backdrop-filter:blur(20px);
+  border:1px solid rgba(42,42,52,.5);border-radius:24px;padding:32px;transition:.5s}
+.plan-card:hover{border-color:rgba(249,115,22,.3);box-shadow:0 25px 60px rgba(249,115,22,.1)}
+.plan.pop .plan-card{border-color:rgba(249,115,22,.5);box-shadow:0 0 0 1px rgba(249,115,22,.2)}
+.badge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:2;
+  background:linear-gradient(90deg,var(--primary),#fb923c);color:#fff;font-size:13px;font-weight:600;padding:6px 16px;border-radius:999px}
+.plan h3{font-size:24px;margin-bottom:12px}
+.price{display:flex;align-items:flex-end;gap:4px;margin-bottom:12px}
+.price b{font-size:40px;line-height:1}
+.price span{color:var(--muted-foreground);margin-bottom:4px}
+.plan .desc{color:var(--muted-foreground);margin-bottom:24px}
+.plan .btn{width:100%;height:auto;padding:12px;border-radius:12px;font-weight:600;font-size:14px;margin-bottom:24px}
+.btn-muted{background:linear-gradient(90deg,var(--muted),rgba(32,32,40,.8))}
+.btn-muted:hover{background:var(--border)}
+.feats{display:flex;flex-direction:column;gap:16px}
+.feats li{display:flex;gap:12px;font-size:14px;align-items:flex-start}
+.feats svg{color:var(--primary);font-size:18px;margin-top:1px}
+
+/* CTA */
+.cta{position:relative;max-width:1152px;margin:0 auto;padding:0 24px 128px}
+.cta-box{position:relative;overflow:hidden;border-radius:32px;border:1px solid rgba(249,115,22,.2);padding:48px;
+  background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(22,22,28,.9) 60%);display:grid;gap:40px;align-items:center}
+@media(min-width:768px){.cta-box{grid-template-columns:1.2fr 1fr;padding:64px}}
+.cta-box h2{font-size:clamp(32px,4.5vw,48px);margin:16px 0}
+.cta-box p{color:var(--muted-foreground);font-size:18px;margin-bottom:32px}
+.cta-btns{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.avail{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted-foreground)}
+.cta-box svg.art{width:100%;max-width:340px;height:auto;margin:0 auto;display:block}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:64px 24px 32px;background:rgba(22,22,28,.5)}
+.foot-grid{max-width:1152px;margin:0 auto;display:grid;gap:40px}
+@media(min-width:768px){.foot-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+.foot-grid p.tagline{margin-top:12px;color:var(--muted-foreground);font-size:14px;max-width:280px}
+.foot-grid h4{font-size:14px;font-weight:600;margin-bottom:16px}
+.foot-grid li{margin-bottom:10px}
+.foot-grid li a{font-size:14px;color:var(--muted-foreground);transition:color .2s}
+.foot-grid li a:hover{color:var(--foreground)}
+.copy{max-width:1152px;margin:48px auto 0;padding-top:24px;border-top:1px solid var(--border);
+  text-align:center;font-size:13px;color:var(--muted-foreground)}
+</style>
+</head>
+<body>
+
+<!-- Reusable SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tooth" viewBox="0 0 64 64"><path fill="currentColor" d="M32 6c-5 0-8 2-12 2-7 0-12 6-12 15 0 6 2 10 4 16 2 7 3 19 8 19 4 0 5-9 7-15 1-3 2-5 5-5s4 2 5 5c2 6 3 15 7 15 5 0 6-12 8-19 2-6 4-10 4-16 0-9-5-15-12-15-4 0-7-2-12-2z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></g></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g></symbol>
+  <symbol id="brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></g></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></symbol>
+</svg>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <svg class="logo-mark" style="color:var(--primary)"><use href="#tooth"/></svg>
+      <span>DentWise</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how-it-works">How it Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#what-to-ask">What To Ask</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-sm btn-ghost">Login</button>
+      <button class="btn btn-sm btn-primary">Sign Up</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="bg-grad"><div class="bg-grid"></div></div>
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="hero-grid container">
+    <div>
+      <div class="pill"><div class="dot"></div><span>AI-Powered Dental Assistant</span></div>
+      <h1>
+        <span class="grad-fg">Your dental</span><br>
+        <span class="grad-pr">questions</span><br>
+        <span class="grad-fg">answered instantly</span>
+      </h1>
+      <p class="lead">Chat with our AI dental assistant for instant advice, book smart appointments, and get personalized care recommendations. Available 24/7.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary"><svg><use href="#mic"/></svg>Try voice agent</button>
+        <button class="btn btn-outline"><svg><use href="#cal"/></svg>Book appointment</button>
+      </div>
+      <div class="proof">
+        <div class="avatars">
+          <span style="background:#f97316">JD</span>
+          <span style="background:#8b5cf6">SM</span>
+          <span style="background:#06b6d4">AL</span>
+          <span style="background:#10b981">MR</span>
+          <span style="background:#ec4899">KL</span>
+        </div>
+        <div>
+          <div class="stars">
+            <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+            <b>4.9/5</b>
+          </div>
+          <p>Trusted by <strong>1,200+ patients</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <svg viewBox="0 0 600 560" role="img" aria-label="DentWise AI">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e5e7eb"/></linearGradient>
+        </defs>
+        <circle cx="300" cy="280" r="230" fill="rgba(249,115,22,.08)"/>
+        <circle cx="300" cy="280" r="170" fill="rgba(249,115,22,.1)"/>
+        <rect x="120" y="70" width="360" height="420" rx="36" fill="#16161c" stroke="#2a2a34" stroke-width="2"/>
+        <rect x="140" y="92" width="320" height="56" rx="16" fill="#202028"/>
+        <circle cx="168" cy="120" r="14" fill="url(#g1)"/>
+        <rect x="192" y="108" width="110" height="10" rx="5" fill="#3a3a46"/>
+        <rect x="192" y="126" width="70" height="8" rx="4" fill="#2f2f3a"/>
+        <rect x="160" y="168" width="200" height="44" rx="14" fill="#202028"/>
+        <rect x="174" y="184" width="150" height="8" rx="4" fill="#3a3a46"/>
+        <rect x="240" y="226" width="200" height="44" rx="14" fill="url(#g1)"/>
+        <rect x="254" y="242" width="150" height="8" rx="4" fill="rgba(255,255,255,.7)"/>
+        <rect x="160" y="284" width="230" height="64" rx="14" fill="#202028"/>
+        <rect x="174" y="300" width="190" height="8" rx="4" fill="#3a3a46"/>
+        <rect x="174" y="318" width="120" height="8" rx="4" fill="#3a3a46"/>
+        <g transform="translate(236 364) scale(2.2)"><path fill="url(#g2)" stroke="#f97316" stroke-width="1.5" d="M32 6c-5 0-8 2-12 2-7 0-12 6-12 15 0 6 2 10 4 16 2 7 3 19 8 19 4 0 5-9 7-15 1-3 2-5 5-5s4 2 5 5c2 6 3 15 7 15 5 0 6-12 8-19 2-6 4-10 4-16 0-9-5-15-12-15-4 0-7-2-12-2z" transform="translate(-16 -8) scale(.5)"/></g>
+        <rect x="140" y="440" width="260" height="34" rx="17" fill="#202028"/>
+        <circle cx="436" cy="457" r="20" fill="url(#g1)"/>
+        <g transform="translate(426 447)" style="color:#fff"><use href="#mic" width="20" height="20"/></g>
+        <g transform="translate(470 110)"><circle r="34" fill="#16161c" stroke="#f97316" stroke-width="2"/><g transform="translate(-14 -14)" style="color:#f97316"><use href="#spark" width="28" height="28"/></g></g>
+        <g transform="translate(96 410)"><circle r="30" fill="#16161c" stroke="#2a2a34" stroke-width="2"/><g transform="translate(-13 -13)" style="color:#f97316"><use href="#cal" width="26" height="26"/></g></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="block">
+    <div class="head">
+      <div class="pill alt"><svg><use href="#spark"/></svg><span>Simple Process</span></div>
+      <h2><span class="grad-fg">Three steps to</span><br><span class="grad-pr">better dental health</span></h2>
+      <p class="sub">Our streamlined process makes dental care accessible, convenient, and stress-free for everyone</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="step-ico"><svg><use href="#mic"/></svg></div>
+        <h3>Ask Questions</h3>
+        <p>Chat with our AI assistant about any dental concerns. Get instant answers about symptoms, treatments, and oral health tips.</p>
+        <div class="tags"><span class="tag">24/7 Available</span><span class="tag">Instant Response</span></div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div class="step-ico"><svg><use href="#brain"/></svg></div>
+        <h3>Get Expert Advice</h3>
+        <p>Receive personalized recommendations based on thousands of dental cases. Our AI provides professional-grade insights.</p>
+        <div class="tags"><span class="tag">AI-Powered</span><span class="tag">Personalized</span></div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="step-ico"><svg><use href="#cal"/></svg></div>
+        <h3>Book &amp; Get Care</h3>
+        <p>Schedule with verified dentists and receive comprehensive follow-up care. Track your progress seamlessly.</p>
+        <div class="tags"><span class="tag">Verified Doctors</span><span class="tag">Follow-up Care</span></div>
+      </div>
+    </div>
+
+    <div class="center"><button class="btn btn-primary">Get started now</button></div>
+  </div>
+</section>
+
+<!-- WHAT TO ASK -->
+<section id="what-to-ask">
+  <div class="block" style="padding-top:0">
+    <div class="head">
+      <div class="pill alt"><svg><use href="#spark"/></svg><span>AI-Powered Conversations</span></div>
+      <h2><span class="grad-fg">Ask about</span> <span class="grad-pr">anything dental</span></h2>
+      <p class="sub">From simple questions to complex concerns, our AI delivers expert-level guidance trained on thousands of real dental cases</p>
+    </div>
+
+    <div class="ask-grid">
+      <div class="ask-list">
+        <div class="ask-label">Common questions our AI answers:</div>
+
+        <div class="ask-card">
+          <div class="q">"My tooth hurts when I bite down"</div>
+          <div class="a">
+            <p>Get immediate advice on pain management, possible causes, and when to see a dentist urgently</p>
+            <div class="tags"><span class="tag sm">Instant Response</span><span class="tag sm">Pain Relief</span></div>
+          </div>
+        </div>
+
+        <div class="ask-card">
+          <div class="q">"How much does teeth whitening cost?"</div>
+          <div class="a">
+            <p>Compare treatment options, pricing ranges, and find the best whitening solution for your budget</p>
+            <div class="tags"><span class="tag sm">Cost Analysis</span><span class="tag sm">Treatment Options</span></div>
+          </div>
+        </div>
+
+        <div class="ask-card">
+          <div class="q">"When should I replace my filling?"</div>
+          <div class="a">
+            <p>Learn about filling lifespan, warning signs of wear, and replacement timing guidance</p>
+            <div class="tags"><span class="tag sm">Preventive Care</span><span class="tag sm">Maintenance</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-card">
+        <svg viewBox="0 0 500 440" role="img" aria-label="AI Assistant">
+          <circle cx="250" cy="220" r="190" fill="rgba(249,115,22,.08)"/>
+          <g transform="translate(150 70) scale(3.2)"><path fill="#fff" stroke="#f97316" stroke-width="1.6" d="M32 6c-5 0-8 2-12 2-7 0-12 6-12 15 0 6 2 10 4 16 2 7 3 19 8 19 4 0 5-9 7-15 1-3 2-5 5-5s4 2 5 5c2 6 3 15 7 15 5 0 6-12 8-19 2-6 4-10 4-16 0-9-5-15-12-15-4 0-7-2-12-2z"/></g>
+          <circle cx="222" cy="170" r="7" fill="#16161c"/><circle cx="278" cy="170" r="7" fill="#16161c"/>
+          <path d="M228 205q22 18 44 0" stroke="#16161c" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g fill="#f97316" font-family="system-ui,sans-serif" font-weight="800">
+            <text x="360" y="90" font-size="56">?</text>
+            <text x="90" y="130" font-size="40" opacity=".7">?</text>
+            <text x="380" y="300" font-size="34" opacity=".5">?</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="block">
+    <div class="head">
+      <div class="pill alt"><span class="dot"></span><span>Simple Pricing</span></div>
+      <h2><span class="grad-fg">Choose your</span><br><span class="grad-pr">AI dental plan</span></h2>
+      <p class="sub">Book appointments for free and upgrade for unlimited AI consultations. Perfect for ongoing dental care.</p>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <div class="plan-card">
+          <h3>Free</h3>
+          <div class="price"><b>$0</b><span>/month</span></div>
+          <p class="desc">Essential dental appointment booking</p>
+          <button class="btn btn-muted">Get Started Free</button>
+          <ul class="feats">
+            <li><svg><use href="#check"/></svg>Unlimited appointment booking</li>
+            <li><svg><use href="#check"/></svg>Find dentists in your area</li>
+            <li><svg><use href="#check"/></svg>Basic text chat support</li>
+            <li><svg><use href="#check"/></svg>Appointment reminders</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="plan pop">
+        <div class="badge">Most Popular</div>
+        <div class="plan-card">
+          <h3>AI Basic</h3>
+          <div class="price"><b>$9</b><span>/month</span></div>
+          <p class="desc">AI consultations + appointment booking</p>
+          <button class="btn btn-primary">Start AI Basic</button>
+          <ul class="feats">
+            <li><svg><use href="#check"/></svg>Everything in Free</li>
+            <li><svg><use href="#check"/></svg>10 AI voice calls per month</li>
+            <li><svg><use href="#check"/></svg>AI dental guidance &amp; advice</li>
+            <li><svg><use href="#check"/></svg>Symptom assessment</li>
+            <li><svg><use href="#check"/></svg>Priority support</li>
+            <li><svg><use href="#check"/></svg>Call history &amp; recordings</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="plan">
+        <div class="plan-card">
+          <h3>AI Pro</h3>
+          <div class="price"><b>$19</b><span>/month</span></div>
+          <p class="desc">Unlimited AI consultations</p>
+          <button class="btn btn-muted">Upgrade to AI Pro</button>
+          <ul class="feats">
+            <li><svg><use href="#check"/></svg>Everything in AI Basic</li>
+            <li><svg><use href="#check"/></svg>Unlimited AI voice calls</li>
+            <li><svg><use href="#check"/></svg>Advanced AI dental analysis</li>
+            <li><svg><use href="#check"/></svg>Personalized care plans</li>
+            <li><svg><use href="#check"/></svg>24/7 priority AI support</li>
+            <li><svg><use href="#check"/></svg>Detailed health reports</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" style="padding-top:128px">
+  <div class="cta-box">
+    <div>
+      <div class="pill"><div class="dot"></div><span>Ready When You Are</span></div>
+      <h2><span class="grad-fg">Your dental health</span> <span class="grad-pr">journey starts here</span></h2>
+      <p>Join 1,200+ patients who trust our AI for instant guidance and personalized care.</p>
+      <div class="cta-btns">
+        <button class="btn btn-primary">Start free chat</button>
+        <button class="btn btn-outline"><svg><use href="#cal"/></svg>Book appointment</button>
+        <div class="avail"><span class="dot"></span>Available 24/7</div>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 340 320" role="img" aria-label="DentWise AI Assistant">
+      <circle cx="170" cy="160" r="140" fill="rgba(249,115,22,.1)"/>
+      <rect x="60" y="50" width="220" height="150" rx="28" fill="#16161c" stroke="#f97316" stroke-width="2"/>
+      <path d="M110 200 90 240l50-40z" fill="#16161c" stroke="#f97316" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="120" cy="125" r="9" fill="#f97316"/><circle cx="170" cy="125" r="9" fill="#f97316"/><circle cx="220" cy="125" r="9" fill="#f97316"/>
+      <g transform="translate(210 210) scale(1.7)"><path fill="#fff" stroke="#f97316" stroke-width="1.5" d="M32 6c-5 0-8 2-12 2-7 0-12 6-12 15 0 6 2 10 4 16 2 7 3 19 8 19 4 0 5-9 7-15 1-3 2-5 5-5s4 2 5 5c2 6 3 15 7 15 5 0 6-12 8-19 2-6 4-10 4-16 0-9-5-15-12-15-4 0-7-2-12-2z" transform="scale(.8)"/></g>
+    </svg>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <a href="#" class="logo"><svg class="logo-mark" style="color:var(--primary)"><use href="#tooth"/></svg><span>DentWise</span></a>
+      <p class="tagline">AI-powered dental assistance that actually helps.</p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#what-to-ask">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help center</a></li>
+        <li><a href="#">Contact us</a></li>
+        <li><a href="#">Status</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="copy">© 2024 DentWise. Built for real people with real dental questions.</div>
+</footer>
+
+</body>
+</html>
